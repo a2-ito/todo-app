@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { Todo } from "@/types/todo";
 
-export default function TodoForm({ onAdd }: any) {
+type Props = {
+  onAdd: (todo: Todo) => void;
+};
+
+export default function TodoForm({ onAdd }: Props) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 

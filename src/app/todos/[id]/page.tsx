@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { Todo } from "@/types/todo";
 
 export default function TodoDetail({ params }: { params: { id: string } }) {
-  const [todo, setTodo] = useState<any>(null);
+  const [todo, setTodo] = useState<Todo | null>(null);
   const router = useRouter();
 
   useEffect(() => {
