@@ -13,6 +13,10 @@ export async function GET(
     .from(todos)
     .where(eq(todos.id, Number(id)));
 
+  if (!todo[0]) {
+    return NextResponse.json({ error: "Todo not found" }, { status: 404 });
+  }
+
   return NextResponse.json(todo[0]);
 }
 

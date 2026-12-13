@@ -1,21 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Todo } from "@/types/todo";
 
-export default function TodoDetail({ params }: { params: { id: string } }) {
+export default function TodoDetail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
   const [todo, setTodo] = useState<Todo | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    fetch(`/api/todos/${params.id}`)
-      .then((res) => res.json())
-      .then(setTodo);
-  }, [params.id]);
+    fetch(`/api/todos/${id}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(
+            res.status === 404
+              ? "Todo が見つかりません"
+              : `Todo の取得に失敗しました（${res.status}）`,
+          );
+        }
+        setTodo(await res.json());
+      })
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : "Todo の取得に失敗しました");
+      });
+  }, [id]);
 
   const update = async () => {
-    await fetch(`/api/todos/${params.id}`, {
+    await fetch(`/api/todos/${id}`, {
       method: "PUT",
       body: JSON.stringify(todo),
     });
@@ -23,12 +40,13 @@ export default function TodoDetail({ params }: { params: { id: string } }) {
   };
 
   const remove = async () => {
-    await fetch(`/api/todos/${params.id}`, {
+    await fetch(`/api/todos/${id}`, {
       method: "DELETE",
     });
     router.push("/");
   };
 
+  if (error) return <div>{error}</div>;
   if (!todo) return <div>Loading...</div>;
 
   return (
