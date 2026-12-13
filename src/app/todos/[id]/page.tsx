@@ -34,6 +34,7 @@ export default function TodoDetail({
 
   // 失敗したら画面に残ってエラーを表示する。成功したときだけ一覧に戻る
   const send = async (init: RequestInit, label: string) => {
+    setActionError(null);
     try {
       const res = await fetch(`/api/todos/${id}`, init);
       if (!res.ok) {
