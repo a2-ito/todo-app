@@ -15,17 +15,26 @@ export default function TodoForm({ onAdd }: Props) {
   const submit = async () => {
     if (!title) return;
 
-    const res = await fetch("/api/todos", {
-      method: "POST",
-      body: JSON.stringify({ title, description }),
-    });
+    let data: Todo;
+    try {
+      const res = await fetch("/api/todos", {
+        method: "POST",
+        body: JSON.stringify({ title, description }),
+      });
 
-    if (!res.ok) {
-      setError(`Todo の追加に失敗しました（${res.status}）`);
+      if (!res.ok) {
+        setError(`Todo の追加に失敗しました（${res.status}）`);
+        return;
+      }
+
+      data = await res.json();
+    } catch (e: unknown) {
+      setError(
+        `Todo の追加に失敗しました（${e instanceof Error ? e.message : "不明なエラー"}）`,
+      );
       return;
     }
 
-    const data: Todo = await res.json();
     setError(null);
     onAdd(data);
     setTitle("");
