@@ -13,6 +13,10 @@ export async function GET(
     .from(todos)
     .where(eq(todos.id, Number(id)));
 
+  if (!todo[0]) {
+    return NextResponse.json({ error: "Todo not found" }, { status: 404 });
+  }
+
   return NextResponse.json(todo[0]);
 }
 
@@ -22,6 +26,14 @@ export async function PUT(
 ) {
   const { id } = await params;
   const body = await req.json();
+
+  const existing = await db
+    .select()
+    .from(todos)
+    .where(eq(todos.id, Number(id)));
+  if (!existing[0]) {
+    return NextResponse.json({ error: "Todo not found" }, { status: 404 });
+  }
 
   await db
     .update(todos)
