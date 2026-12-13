@@ -9,11 +9,19 @@ import type { Todo } from "@/types/todo";
 export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [filter, setFilter] = useState("all");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/todos")
-      .then((res) => res.json())
-      .then(setTodos);
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Todo の取得に失敗しました（${res.status}）`);
+        }
+        setTodos(await res.json());
+      })
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : "Todo の取得に失敗しました");
+      });
   }, []);
 
   const filtered = todos.filter((t) => {
@@ -23,7 +31,19 @@ export default function Home() {
   });
 
   const handleDelete = async (id: number) => {
-    await fetch(`/api/todos/${id}`, { method: "DELETE" });
+    try {
+      const res = await fetch(`/api/todos/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError(`Todo の削除に失敗しました（${res.status}）`);
+        return;
+      }
+    } catch (e: unknown) {
+      setError(
+        `Todo の削除に失敗しました（${e instanceof Error ? e.message : "不明なエラー"}）`,
+      );
+      return;
+    }
+    setError(null);
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
 
@@ -43,6 +63,8 @@ export default function Home() {
 
       <TodoForm onAdd={handleAdd} />
       <FilterBar filter={filter} setFilter={setFilter} />
+
+      {error && <div className="text-center text-red-600 mb-4">{error}</div>}
 
       {filtered.length === 0 && (
         <div className="text-center text-gray-400 mt-10">Todo がありません</div>

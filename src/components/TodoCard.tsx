@@ -11,18 +11,31 @@ type Props = {
 
 export default function TodoCard({ todo, onUpdate, onDelete }: Props) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const toggle = async () => {
     setLoading(true);
-    await fetch(`/api/todos/${todo.id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        ...todo,
-        completed: !todo.completed,
-      }),
-    });
-    onUpdate({ ...todo, completed: !todo.completed });
-    setLoading(false);
+    try {
+      const res = await fetch(`/api/todos/${todo.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          ...todo,
+          completed: !todo.completed,
+        }),
+      });
+      if (!res.ok) {
+        setError(`更新に失敗しました（${res.status}）`);
+        return;
+      }
+      setError(null);
+      onUpdate({ ...todo, completed: !todo.completed });
+    } catch (e: unknown) {
+      setError(
+        `更新に失敗しました（${e instanceof Error ? e.message : "不明なエラー"}）`,
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,6 +51,7 @@ export default function TodoCard({ todo, onUpdate, onDelete }: Props) {
         {todo.description && (
           <p className="text-sm text-gray-500">{todo.description}</p>
         )}
+        {error && <p className="text-sm text-red-600">{error}</p>}
       </div>
 
       <div className="flex gap-2 items-center">
