@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import TodoCard from "@/components/TodoCard";
 import TodoForm from "@/components/TodoForm";
 import FilterBar from "@/components/FilterBar";
+import type { Todo } from "@/types/todo";
 
 export default function Home() {
-  const [todos, setTodos] = useState<any[]>([]);
+  const [todos, setTodos] = useState<Todo[]>([]);
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
@@ -26,11 +27,11 @@ export default function Home() {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const handleUpdate = (updated: any) => {
+  const handleUpdate = (updated: Todo) => {
     setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
   };
 
-  const handleAdd = (todo: any) => {
+  const handleAdd = (todo: Todo) => {
     setTodos((prev) => [todo, ...prev]);
   };
 

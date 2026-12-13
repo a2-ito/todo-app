@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { Todo } from "@/types/todo";
 
 type Props = {
-  todo: any;
-  onUpdate: (todo: any) => void;
+  todo: Todo;
+  onUpdate: (todo: Todo) => void;
   onDelete: (id: number) => void;
 };
 
